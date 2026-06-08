@@ -4,26 +4,31 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 
 const ThemeContext = createContext(undefined);
 
-export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState('dark');
-  const [mounted, setMounted] = useState(false);
+function getInitialTheme() {
+  if (typeof window === 'undefined') {
+    return 'dark';
+  }
 
-  useEffect(() => {
-    setMounted(true);
-    try {
-      const stored = localStorage.getItem('nervebyte-theme');
-      if (stored === 'light' || stored === 'dark') {
-        setTheme(stored);
-      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        setTheme('light');
-      }
-    } catch (e) {
-      // ignore
+  try {
+    const stored = localStorage.getItem('nervebyte-theme');
+    if (stored === 'light' || stored === 'dark') {
+      return stored;
     }
-  }, []);
+
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+  } catch (e) {
+    // ignore
+  }
+
+  return 'dark';
+}
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
-    if (!mounted) return;
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -37,7 +42,7 @@ export function ThemeProvider({ children }) {
     } catch {
       // localStorage unavailable
     }
-  }, [theme, mounted]);
+  }, [theme]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
