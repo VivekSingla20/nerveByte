@@ -1,12 +1,21 @@
 "use client";
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 
 const FOOTER_LINKS = {
   Navigation: [
-    { label: 'Services', href: '#services' },
-    { label: 'About Us', href: '#about' },
-    { label: 'Get in Touch', href: '#contact' },
+    { label: 'Services', href: '/services' },
+    { label: 'About Us', href: '/#about' },
+    { label: 'Get in Touch', href: '/#contact' },
+  ],
+  'Key Services': [
+    { label: 'Cloud Strategy', href: '/services/cloud-strategy-consulting' },
+    { label: 'Full Stack Development', href: '/services/full-stack-development' },
+    { label: 'Artificial Intelligence', href: '/services/artificial-intelligence' },
+    { label: 'Cybersecurity Audits', href: '/services/cybersecurity-audits' },
+    { label: 'Staff Augmentation', href: '/services/on-demand-developers' },
+    { label: 'Quality Assurance', href: '/services/automated-testing-solutions' },
   ],
   Legal: [
     { label: 'Privacy Policy', href: '#' },
@@ -38,10 +47,17 @@ const SOCIAL_ICONS = [
 
 export default function Footer() {
   const handleLinkClick = (e, href) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
+    if (href.startsWith('/#')) {
+      const hash = href.substring(1);
+      const element = document.querySelector(hash);
+      if (element) {
+        e.preventDefault();
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (href.startsWith('#')) {
       const element = document.querySelector(href);
       if (element) {
+        e.preventDefault();
         element.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
@@ -85,15 +101,24 @@ export default function Footer() {
                 <ul className="space-y-4 text-on-surface-variant">
                   {links.map((link) => (
                     <li key={link.label}>
-                      <a
-                        href={link.href}
-                        onClick={(e) => handleLinkClick(e, link.href)}
-                        className="hover:text-primary transition-colors duration-200 text-sm"
-                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                        target={link.href.startsWith('http') ? '_blank' : undefined}
-                      >
-                        {link.label}
-                      </a>
+                      {link.href.startsWith('/') && !link.href.startsWith('/#') ? (
+                        <Link
+                          href={link.href}
+                          className="hover:text-primary transition-colors duration-200 text-sm"
+                        >
+                          {link.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={link.href}
+                          onClick={(e) => handleLinkClick(e, link.href)}
+                          className="hover:text-primary transition-colors duration-200 text-sm"
+                          rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                          target={link.href.startsWith('http') ? '_blank' : undefined}
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
